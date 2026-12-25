@@ -43,11 +43,15 @@ export function feedFor(symbol: string): FeedInfo | null {
   return f ? { proxy: getAddress(f.proxy), decimals: f.decimals, heartbeat: f.heartbeat } : null;
 }
 
-export function makeClient(rpcUrls: string[]): PublicClient {
+/**
+ * `origin` is sent as the Origin header. The Blockhash key is shared with CryptoFi's web page, so
+ * it is limited to listed websites, and a Worker's fetch names none unless told to.
+ */
+export function makeClient(rpcUrls: string[], origin?: string): PublicClient {
   return createPublicClient({
     chain: robinhoodChain,
     transport: fallback(
-      rpcUrls.map((u) => http(u, { timeout: 6_000, retryCount: 1 })),
+      rpcUrls.map((u) => http(u, { timeout: 6_000, retryCount: 1, ...(origin ? { fetchOptions: { headers: { origin } } } : {}) })),
       { rank: false },
     ),
     batch: { multicall: true },

@@ -17,7 +17,7 @@ export interface AppDeps {
 export const liveDeps: AppDeps = {
   deps: (env) => {
     const cfg = loadConfig(env);
-    const client = makeClient(cfg.rpcUrls);
+    const client = makeClient(cfg.rpcUrls, cfg.publicOrigin);
     return {
       cfg,
       rh: new RobinhoodApi(cfg.robinhoodApi),
